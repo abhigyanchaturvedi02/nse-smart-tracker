@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NSE SMART Tracker · simulated portfolio and trade journal</title>
+  <meta name="description" content="Dashboard for NSE SMART simulated trading: import portfolio exports to see P&L by stock, sector mix and how the portfolio changed, plus a FIFO trade journal." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <h1>NSE SMART Tracker</h1>
+    <p>My NSE SMART portfolio, read straight from the simulator's exports. NSE SMART uses real market prices and virtual money, so every rupee here is simulated. Nothing you import leaves your browser.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-view="portfolio">Portfolio</button>
+    <button role="tab" aria-selected="false" data-view="journal">Trade journal</button>
+  </nav>
+
+  <main>
+  <div class="view" id="view-portfolio">
+    <section class="panel">
+      <div class="row-head">
+        <h2>Snapshots</h2>
+        <div class="actions">
+          <label class="file">Import NSE SMART CSV<input id="snap-import" type="file" accept=".csv,text/csv" multiple /></label>
+          <button id="snap-demo" class="primary">Load my simulated portfolio</button>
+          <button id="snap-clear" class="danger">Remove all</button>
+        </div>
+      </div>
+      <p class="muted small">Export your portfolio from NSE SMART as CSV, once a week or so. Each file becomes a snapshot; name it with its date.</p>
+      <ol id="snap-list" class="snaps"></ol>
+    </section>
+
+    <div id="snap-body">
+      <section class="stats" id="p-stats" aria-live="polite"></section>
+      <section class="grid">
+        <div class="panel">
+          <h2>Total P&amp;L by snapshot</h2>
+          <div id="p-trend" class="trend"></div>
+        </div>
+        <div class="panel">
+          <h2>Sector mix</h2>
+          <div id="p-sectors" class="sectors"></div>
+        </div>
+      </section>
+      <section class="grid">
+        <div class="panel">
+          <h2>P&amp;L by stock</h2>
+          <div id="p-mtm" class="mtm"></div>
+        </div>
+        <div class="panel">
+          <h2 id="p-diff-title">What changed</h2>
+          <div id="p-diff"></div>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Holdings</h2>
+        <div class="scroll"><table id="p-holdings"></table></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="view" id="view-journal" hidden>
+    <section class="stats" id="stats" aria-live="polite"></section>
+
+    <section class="grid">
+      <div class="panel">
+        <h2>Realised P&amp;L over time</h2>
+        <svg id="curve" role="img" aria-label="Running total of realised profit and loss"></svg>
+      </div>
+      <div class="panel">
+        <h2>Where your open money is</h2>
+        <div id="sectors" class="sectors"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Add a trade</h2>
+      <form id="add" class="form">
+        <label>Date<input id="f-date" type="date" required /></label>
+        <label>Symbol<input id="f-symbol" required placeholder="INFY" autocomplete="off" /></label>
+        <label>Side
+          <select id="f-side"><option>BUY</option><option>SELL</option></select>
+        </label>
+        <label>Quantity<input id="f-qty" type="number" min="1" step="1" required /></label>
+        <label>Price (₹)<input id="f-price" type="number" min="0.01" step="0.01" required /></label>
+        <label>Sector<input id="f-sector" list="sector-list" placeholder="IT" /></label>
+        <label class="wide">Why I took it<input id="f-note" placeholder="Setup, reason, mistake…" /></label>
+        <button type="submit" class="primary">Add trade</button>
+      </form>
+      <datalist id="sector-list">
+        <option>Banks</option><option>IT</option><option>FMCG</option><option>Auto</option><option>Pharma</option>
+        <option>Energy</option><option>Metals</option><option>Infra</option><option>Telecom</option><option>Financial services</option>
+      </datalist>
+      <p class="warn" id="errors" hidden></p>
+    </section>
+
+    <section class="panel">
+      <div class="row-head">
+        <h2>Open positions</h2>
+      </div>
+      <div class="scroll"><table id="open"></table></div>
+    </section>
+
+    <section class="panel">
+      <div class="row-head">
+        <h2>Closed trades</h2>
+      </div>
+      <div class="scroll"><table id="closed"></table></div>
+    </section>
+
+    <section class="panel">
+      <div class="row-head">
+        <h2>All entries</h2>
+        <div class="actions">
+          <button id="export">Copy as CSV</button>
+          <label class="file">Import CSV<input id="import" type="file" accept=".csv,text/csv" /></label>
+          <button id="sample">Load sample trades</button>
+          <button id="clear" class="danger">Clear all</button>
+        </div>
+      </div>
+      <div class="scroll"><table id="log"></table></div>
+      <p class="muted small">CSV columns: date, symbol, side, qty, price, sector, note.</p>
+    </section>
+  </div>
+  </main>
+
+  <footer class="foot">Built by Abhigyan Chaturvedi. NSE SMART is a simulator: these are virtual-money trades at real market prices. Not investment advice.</footer>
+  <script type="module" src="portfolio.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

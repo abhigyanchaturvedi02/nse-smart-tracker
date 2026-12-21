@@ -1,0 +1,7 @@
+{
+  "name": "nse-smart-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node snapshots.test.mjs && node journal.test.mjs" }
+}

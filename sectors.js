@@ -1,0 +1,38 @@
+// Rough sector labels for symbols in my NSE SMART portfolio. Add yours here.
+// Anything not listed shows as "Other".
+export const SECTORS = {
+  ETERNAL: "Consumer internet",
+  BAJAJFINSV: "Financial services",
+  PFC: "Financial services",
+  ICICIBANK: "Banks",
+  ADANIENT: "Conglomerate",
+  RELIANCE: "Energy",
+  ADANIGREEN: "Power",
+  ADANIPOWER: "Power",
+  ADANIENSOL: "Power",
+  ADANIPORTS: "Infrastructure",
+  "M&M": "Auto",
+  MARUTI: "Auto",
+  HEROMOTOCO: "Auto",
+  EICHERMOT: "Auto",
+  ACE: "Capital goods",
+  CGPOWER: "Capital goods",
+  KEI: "Capital goods",
+  HAL: "Defence",
+  SOLARINDS: "Defence",
+  ALKEM: "Healthcare",
+  LALPATHLAB: "Healthcare",
+  NESTLEIND: "FMCG",
+  UTTAMSUGAR: "FMCG",
+  TCS: "IT",
+  DLF: "Realty",
+  OBEROIRLTY: "Realty",
+  TITAN: "Consumer durables",
+  KALYANKJIL: "Consumer durables",
+  MANYAVAR: "Retail",
+  THOMASCOOK: "Travel",
+  IRCTC: "Travel",
+  UFLEX: "Packaging",
+};
+
+export const sectorOf = (symbol) => SECTORS[symbol.toUpperCase()] ?? "Other";

@@ -1,0 +1,10 @@
+date,symbol,side,qty,price,sector,note
+2026-09-01,INFY,BUY,20,1480,IT,Sample data with made-up prices
+2026-09-03,HDFCBANK,BUY,10,1620,Banks,Sample: pullback to support
+2026-09-08,INFY,SELL,20,1535,IT,Sample: hit target
+2026-09-10,TATAMOTORS,BUY,30,710,Auto,Sample: breakout
+2026-09-15,TATAMOTORS,SELL,30,688,Auto,Sample: stop loss
+2026-09-18,ITC,BUY,50,415,FMCG,Sample: defensive
+2026-09-22,HDFCBANK,SELL,5,1695,Banks,Sample: booked half
+2026-09-25,SUNPHARMA,BUY,8,1750,Pharma,Sample: sector rotation
+2026-10-01,ITC,SELL,25,428,FMCG,Sample: partial exit
