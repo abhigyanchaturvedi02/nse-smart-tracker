@@ -63,6 +63,7 @@ i.up { background: var(--up); } i.down { background: var(--down); }
 
 .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; align-items: end; }
 .form .wide { grid-column: span 2; }
+.file { flex-direction: row; }
 .file input { display: none; }
 button.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 button.danger { color: var(--down); }
