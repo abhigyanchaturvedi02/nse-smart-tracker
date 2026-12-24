@@ -27,7 +27,7 @@ function splitCsv(text) {
 
 /** One NSE SMART export -> list of positions (open and closed). */
 export function parseSnapshot(text) {
-  const [head, ...body] = splitCsv(text.replace(/^\uFEFF/, ""));
+  const [head = [], ...body] = splitCsv(text.replace(/^\uFEFF/, ""));
   const col = Object.fromEntries(head.map((h, i) => [h.trim().toLowerCase(), i]));
   const need = ["instrument", "net position", "net value", "ltp", "market value", "mtm"];
   const missing = need.filter((k) => !(k in col));

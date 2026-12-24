@@ -3,34 +3,45 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NSE SMART Tracker · simulated portfolio and trade journal</title>
-  <meta name="description" content="Dashboard for NSE SMART simulated trading: import portfolio exports to see P&L by stock, sector mix and how the portfolio changed, plus a FIFO trade journal." />
+  <title>NSE SMART Tracker, simulated portfolio and trade journal</title>
+  <meta name="description" content="Dashboard for NSE SMART simulated trading. Import portfolio exports to see P&L by stock, sector mix and how the portfolio changed, plus a FIFO trade journal." />
+  <meta property="og:title" content="NSE SMART Tracker, simulated portfolio and trade journal" />
+  <meta property="og:description" content="Dashboard for NSE SMART simulated trading: import portfolio exports to see P&L by stock, sector mix and how the portfolio changed, plus a FIFO trade journal." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://nse-smart-tracker.vercel.app" />
+  <meta property="og:image" content="https://nse-smart-tracker.vercel.app/docs/screenshot.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="fonts/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="style.css" />
+  <script src="theme.js"></script>
 </head>
 <body>
   <header class="top">
-    <h1>NSE SMART Tracker</h1>
+    <div class="title"><h1>NSE SMART Tracker</h1><button type="button" id="theme">Dark theme</button></div>
     <p>My NSE SMART portfolio, read straight from the simulator's exports. NSE SMART uses real market prices and virtual money, so every rupee here is simulated. Nothing you import leaves your browser.</p>
   </header>
 
-  <nav class="tabs" role="tablist">
-    <button role="tab" aria-selected="true" data-view="portfolio">Portfolio</button>
-    <button role="tab" aria-selected="false" data-view="journal">Trade journal</button>
-  </nav>
+  <div class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" aria-selected="true" id="tab-portfolio" aria-controls="view-portfolio" data-view="portfolio">Portfolio</button>
+    <button role="tab" aria-selected="false" id="tab-journal" aria-controls="view-journal" data-view="journal">Trade journal</button>
+  </div>
 
   <main>
-  <div class="view" id="view-portfolio">
+  <div class="view" id="view-portfolio" role="tabpanel" aria-labelledby="tab-portfolio" tabindex="0">
     <section class="panel">
       <div class="row-head">
         <h2>Snapshots</h2>
         <div class="actions">
           <label class="file">Import NSE SMART CSV<input id="snap-import" type="file" accept=".csv,text/csv" multiple /></label>
-          <button id="snap-demo" class="primary">Load my simulated portfolio</button>
-          <button id="snap-clear" class="danger">Remove all</button>
+          <button type="button" id="snap-demo">Load my simulated portfolio</button>
+          <button type="button" id="snap-clear" class="danger">Remove all</button>
         </div>
       </div>
       <p class="muted small">Export your portfolio from NSE SMART as CSV, once a week or so. Each file becomes a snapshot; name it with its date.</p>
       <ol id="snap-list" class="snaps"></ol>
+      <p id="snap-note" class="note-line" role="status"></p>
     </section>
 
     <div id="snap-body">
@@ -62,7 +73,7 @@
     </div>
   </div>
 
-  <div class="view" id="view-journal" hidden>
+  <div class="view" id="view-journal" role="tabpanel" aria-labelledby="tab-journal" tabindex="0" hidden>
     <section class="stats" id="stats" aria-live="polite"></section>
 
     <section class="grid">
@@ -115,13 +126,14 @@
       <div class="row-head">
         <h2>All entries</h2>
         <div class="actions">
-          <button id="export">Copy as CSV</button>
+          <button type="button" id="export">Copy as CSV</button>
           <label class="file">Import CSV<input id="import" type="file" accept=".csv,text/csv" /></label>
-          <button id="sample">Load sample trades</button>
-          <button id="clear" class="danger">Clear all</button>
+          <button type="button" id="sample">Load sample trades</button>
+          <button type="button" id="clear" class="danger">Clear all</button>
         </div>
       </div>
       <div class="scroll"><table id="log"></table></div>
+      <p id="log-note" class="note-line" role="status"></p>
       <p class="muted small">CSV columns: date, symbol, side, qty, price, sector, note.</p>
     </section>
   </div>

@@ -1,4 +1,5 @@
 import { matchTrades, summarise, equityCurve, sectorExposure, toCsv, fromCsv } from "./journal.js";
+import { offerUndo } from "./undo.js";
 
 const KEY = "trade-journal-v1";
 // Journal view: log individual trades and match them FIFO.
@@ -53,7 +54,7 @@ function render() {
     : `<tbody><tr><td class="muted">No trades yet. Add one above or load the sample.</td></tr></tbody>`;
 
   $("errors").hidden = !errors.length;
-  $("errors").textContent = errors.join(" · ");
+  $("errors").textContent = errors.map((e) => `${e}.`).join(" ");
 }
 
 function days(a, b) {
@@ -103,11 +104,19 @@ $("add").addEventListener("submit", (e) => {
   $("f-symbol").focus();
 });
 
+const note = $("log-note");
+const change = (next, message) => {
+  const before = trades;
+  trades = next;
+  save(); render();
+  offerUndo(note, message, before.length ? () => { trades = before; save(); render(); } : null);
+};
+
 $("log").addEventListener("click", (e) => {
   const i = e.target.dataset?.del;
   if (i == null) return;
-  trades.splice(Number(i), 1);
-  save(); render();
+  const gone = trades[i];
+  change(trades.filter((_, n) => n !== Number(i)), `Deleted ${gone.side.toLowerCase()} of ${gone.qty} ${gone.symbol}.`);
 });
 
 $("export").addEventListener("click", async (e) => {
@@ -125,21 +134,23 @@ $("import").addEventListener("change", async (e) => {
   const file = e.target.files[0];
   if (!file) return;
   const added = fromCsv(await file.text());
-  trades.push(...added);
-  save(); render();
   e.target.value = "";
+  if (added.length) change([...trades, ...added], `Imported ${added.length} ${added.length === 1 ? "trade" : "trades"} from ${file.name}.`);
+  else note.textContent = `No trades found in ${file.name}. The first row should name the columns listed below.`;
 });
 
 $("sample").addEventListener("click", async () => {
-  const res = await fetch("sample-trades.csv");
-  trades = fromCsv(await res.text());
-  save(); render();
+  try {
+    const res = await fetch("sample-trades.csv");
+    if (!res.ok) throw new Error("not found");
+    change(fromCsv(await res.text()), "Showing sample trades with made-up prices.");
+  } catch {
+    note.textContent = "The sample didn't load. Check your connection and try again.";
+  }
 });
 
-let armed = false;
-$("clear").addEventListener("click", (e) => {
-  if (!armed) { armed = true; e.target.textContent = "Tap again to clear"; setTimeout(() => { armed = false; e.target.textContent = "Clear all"; }, 3000); return; }
-  trades = []; save(); render(); armed = false; e.target.textContent = "Clear all";
+$("clear").addEventListener("click", () => {
+  if (trades.length) change([], `Cleared ${trades.length} ${trades.length === 1 ? "trade" : "trades"}.`);
 });
 
 render();

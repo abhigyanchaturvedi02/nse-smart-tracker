@@ -1,4 +1,6 @@
 import { parseSnapshot, summariseSnapshot, sectorMix, diff } from "./snapshots.js";
+import { setupTabs } from "./tabs.js";
+import { offerUndo } from "./undo.js";
 
 const KEY = "nse-smart-snapshots-v1";
 const $ = (id) => document.getElementById(id);
@@ -13,18 +15,16 @@ const short = (x) => {
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const tone = (x) => (x > 0 ? "up" : x < 0 ? "down" : "");
 
-// ---------- Tabs (shared with the journal view) ----------
-document.querySelectorAll(".tabs button").forEach((b) =>
-  b.addEventListener("click", () => {
-    document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", x === b));
-    document.querySelectorAll(".view").forEach((v) => (v.hidden = v.id !== `view-${b.dataset.view}`));
-    window.dispatchEvent(new Event("resize"));
-  })
-);
+setupTabs(() => window.dispatchEvent(new Event("resize")));
 
 // snapshots: [{ label, text }]
 let snaps = [];
-try { snaps = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch {}
+let firstVisit = true;
+try {
+  const stored = localStorage.getItem(KEY);
+  firstVisit = stored === null;
+  snaps = JSON.parse(stored || "[]");
+} catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(snaps)); } catch {} };
 
 function render() {
@@ -32,12 +32,12 @@ function render() {
   const errs = [];
   snaps.forEach((s, i) => {
     try { parsed.push({ ...s, i, pos: parseSnapshot(s.text) }); }
-    catch (e) { errs.push(`${s.label}: ${e.message}`); }
+    catch (e) { errs.push(`${s.label}: ${e.message}.`); }
   });
 
   $("snap-list").innerHTML = snaps.length
     ? snaps.map((s, i) => `<li><input aria-label="Snapshot name" data-label="${i}" value="${esc(s.label)}" /><button class="link" data-up="${i}" aria-label="Move earlier" ${i ? "" : "disabled"}>↑</button><button class="link" data-rm="${i}">Remove</button></li>`).join("") +
-      (errs.length ? `<li class="warn">${esc(errs.join(" · "))}</li>` : "")
+      (errs.length ? `<li class="warn">${esc(errs.join(" "))}</li>` : "")
     : `<li class="muted">No snapshots yet. Import your NSE SMART CSVs, oldest first.</li>`;
 
   $("snap-body").hidden = !parsed.length;
@@ -102,21 +102,45 @@ function render() {
 }
 
 // ---------- Events ----------
+const note = $("snap-note");
+const change = (next, message) => {
+  const before = snaps;
+  snaps = next;
+  save(); render();
+  offerUndo(note, message, before.length ? () => { snaps = before; save(); render(); } : null);
+};
+
+async function loadMine() {
+  const files = await Promise.all([1, 2, 3].map(async (i) => {
+    const r = await fetch(`data/snapshot-${i}.csv`);
+    if (!r.ok) throw new Error("not found");
+    return { label: `Snapshot ${i}`, text: await r.text() };
+  }));
+  return files;
+}
+
 $("snap-import").addEventListener("change", async (e) => {
   const files = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-  for (const f of files) snaps.push({ label: f.name.replace(/\.csv$/i, ""), text: await f.text() });
+  const good = [], bad = [];
+  for (const f of files) {
+    const text = await f.text();
+    try { parseSnapshot(text); good.push({ label: f.name.replace(/\.csv$/i, ""), text }); }
+    catch { bad.push(f.name); }
+  }
   e.target.value = "";
-  save(); render();
+  const parts = [];
+  if (good.length) parts.push(`Imported ${good.length} ${good.length === 1 ? "file" : "files"}.`);
+  if (bad.length) parts.push(`${bad.join(", ")} isn't an NSE SMART portfolio export, so it was skipped.`);
+  if (good.length) change([...snaps, ...good], parts.join(" "));
+  else note.textContent = parts.join(" ");
 });
 $("snap-demo").addEventListener("click", async () => {
-  snaps = [];
-  for (const i of [1, 2, 3]) {
-    const r = await fetch(`data/snapshot-${i}.csv`);
-    snaps.push({ label: `Snapshot ${i}`, text: await r.text() });
-  }
-  save(); render();
+  try { change(await loadMine(), "Showing my simulated portfolio."); }
+  catch { note.textContent = "That didn't load. Check your connection and try again."; }
 });
-$("snap-clear").addEventListener("click", () => { snaps = []; save(); render(); });
+$("snap-clear").addEventListener("click", () => {
+  if (snaps.length) change([], "Removed every snapshot.");
+});
 $("snap-list").addEventListener("change", (e) => {
   const i = e.target.dataset.label;
   if (i == null) return;
@@ -125,10 +149,12 @@ $("snap-list").addEventListener("change", (e) => {
 });
 $("snap-list").addEventListener("click", (e) => {
   const rm = e.target.dataset.rm, up = e.target.dataset.up;
-  if (rm != null) snaps.splice(Number(rm), 1);
-  else if (up != null && up > 0) [snaps[up - 1], snaps[up]] = [snaps[up], snaps[up - 1]];
-  else return;
+  if (rm != null) return change(snaps.filter((_, i) => i !== Number(rm)), `Removed ${snaps[rm].label}.`);
+  if (up == null || up < 1) return;
+  [snaps[up - 1], snaps[up]] = [snaps[up], snaps[up - 1]];
   save(); render();
 });
 
 render();
+// A first visit opens on my own portfolio, so there is something to look at.
+if (firstVisit) loadMine().then((mine) => { if (!snaps.length) { snaps = mine; save(); render(); } }).catch(() => {});
