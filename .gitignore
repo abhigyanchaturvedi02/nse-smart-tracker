@@ -1,2 +1,7 @@
 node_modules
 .DS_Store
+
+# Environment files with secrets
+.env
+.env.*
+!.env.example
