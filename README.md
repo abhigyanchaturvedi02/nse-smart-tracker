@@ -24,8 +24,8 @@ profit factor and an equity curve.
 
 ## My simulated portfolio
 `data/` holds three exports of my NSE SMART portfolio (the page opens on them the first time you visit).
-Over the three snapshots the open portfolio grew from 21 to 27 stocks, about ₹16.3 lakh of
-virtual money, with total simulated P&L rising from about ₹28,000 to ₹68,000.
+They go from 21 stocks to 27. The exports carry no dates and all trading is simulated, so they show how the
+tracker works, not how well I trade.
 
 ## Run it
 No build step and no dependencies.
